@@ -17,7 +17,13 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(googletest)
 
-add_executable(day1_test tests/day1_test.cpp src/day1.cpp)
-target_link_libraries(day1_test PRIVATE lc_common GTest::gtest_main)
 include(GoogleTest)
-gtest_discover_tests(day1_test)
+
+file(GLOB test_sources CONFIGURE_DEPENDS "tests/*_test.cpp")
+foreach(test_source IN LISTS test_sources)
+  get_filename_component(test_target "${test_source}" NAME_WE)
+  string(REGEX REPLACE "_test$" "" solution_name "${test_target}")
+  add_executable(${test_target} "${test_source}" "src/${solution_name}.cpp")
+  target_link_libraries(${test_target} PRIVATE lc_common GTest::gtest_main)
+  gtest_discover_tests(${test_target})
+endforeach()
